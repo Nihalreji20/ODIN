@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ODIN — Personal Command Center</title>
+    <meta name="description" content="ODIN is a personal life-management web application." />
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(0.8) brightness(1.2);
+            cursor: pointer
+        }
+
+        input[type="date"] {
+            color-scheme: dark
+        }
+
+        :root {
+            --bg: #000;
+            --accent: #E43636;
+            --accent-dim: rgba(228, 54, 54, .15);
+            --accent-glow: rgba(228, 54, 54, .35);
+            --nl: #F6EFD2;
+            --ns: #E2DDB4;
+            --nd: rgba(226, 221, 180, .08);
+            --nb: rgba(226, 221, 180, .12);
+            --nt: rgba(246, 239, 210, .7);
+            --nm: rgba(246, 239, 210, .4);
+            --s1: #0a0a0a;
+            --s2: #111;
+            --s3: #1a1a1a;
+            --sh: #1e1e1e;
+            --font: 'Inter', system-ui, sans-serif;
+            --r: 12px;
+            --rs: 8px;
+            --rl: 16px;
+            --tr: .25s cubic-bezier(.4, 0, .2, 1);
+            --tf: .15s ease;
+            --sw: 240px;
+            --sc: 68px
+        }
+
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        html {
+            font-size: 16px;
+            -webkit-font-smoothing: antialiased
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--nl);
+            min-height: 100vh;
+            overflow-x: hidden
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none
+        }
+
+        button {
+            cursor: pointer;
+            font-family: var(--font);
+            border: none;
+            background: none;
+            color: inherit
+        }
+
+        input,
+        textarea,
+        select {
+            font-family: var(--font)
+        }
+
+        ul,
+        ol {
+            list-style: none
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--nb);
+            border-radius: 3px
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sw);
+            height: 100vh;
+            background: var(--s1);
+            border-right: 1px solid var(--nb);
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            transition: width var(--tr);
+            overflow: hidden
+        }
+
+        .sidebar.collapsed {
+            width: var(--sc)
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 16px;
+            border-bottom: 1px solid var(--nb);
+            min-height: 72px
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            overflow: hidden;
+            white-space: nowrap
+        }
+
+        .logo svg {
+            flex-shrink: 0
+        }
+
+        .logo-text {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: 4px;
+            color: var(--nl);
+            transition: opacity var(--tr)
+        }
+
+        .sidebar.collapsed .logo-text {
+            opacity: 0;
+            width: 0
+        }
+
+        .sidebar-toggle {
+            padding: 6px;
+            border-radius: var(--rs);
+            transition: background var(--tf);
+            flex-shrink: 0
+        }
+
+        .sidebar-toggle:hover {
+            background: var(--nd)
+        }
+
+        .sidebar-toggle svg {
+            width: 20px;
+            height: 20px;
+            stroke: var(--ns);
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round
+        }
+
+        .sidebar.collapsed .sidebar-toggle {
+            display: none
+        }
+
+        .nav-links {
+            flex: 1;
+            padding: 12px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            overflow-y: auto
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 14px;
+            border-radius: var(--rs);
+            transition: all var(--tf);
+            position: relative;
+            white-space: nowrap;
+            overflow: hidden
+        }
+
+        .nav-link:hover {
+            background: var(--nd)
+        }
+
+        .nav-link.active {
+            background: var(--accent-dim);
+            color: var(--accent)
+        }
+
+        .nav-link.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 60%;
+            background: var(--accent);
+            border-radius: 0 2px 2px 0
+        }
+
+        .nav-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            width: 22px;
+            height: 22px
+        }
+
+        .nav-icon svg {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round
+        }
+
+        .nav-label {
+            font-size: .8rem;
+            font-weight: 500;
+            letter-spacing: .5px;
+            transition: opacity var(--tr)
+        }
+
+        .sidebar.collapsed .nav-label {
+            opacity: 0;
+            width: 0
+        }
+
+        .mobile-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 64px;
+            background: var(--s1);
+            border-top: 1px solid var(--nb);
+            z-index: 100;
+            align-items: center;
+            justify-content: space-around;
+            padding: 0 8px
+        }
+
+        .mobile-nav-link {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 8px 6px;
+            border-radius: var(--rs);
+            font-size: 10px;
+            font-weight: 500;
+            color: var(--nm);
+            transition: color var(--tf)
+        }
+
+        .mobile-nav-link svg {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round
+        }
+
+        .mobile-nav-link.active {
+            color: var(--accent)
+        }
+
+        .main-content {
+            margin-left: var(--sw);
+            min-height: 100vh;
+            transition: margin-left var(--tr);
+            padding: 32px 40px 100px
+        }
+
+        .sidebar.collapsed~.main-content {
+            margin-left: var(--sc)
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn .35s ease
+        }
+
+        .page.active {
+            display: block
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .page-header {
+            margin-bottom: 32px
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 6px
+        }
+
+        .page-subtitle {
+            font-size: .8rem;
+            color: var(--nm);
+            letter-spacing: 1px
+        }
+
+        .hero-section {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 220px;
+            margin-bottom: 36px;
+            overflow: hidden;
+            border-radius: var(--rl);
+            background: radial-gradient(ellipse at center, var(--accent-dim) 0%, transparent 70%)
+        }
+
+        .hero-svg-container {
+            position: relative;
+            width: 200px;
+            height: 200px
+        }
+
+        .hero-svg-container svg {
+            width: 100%;
+            height: 100%
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px
+        }
+
+        .card {
+            background: var(--s2);
+            border: 1px solid var(--nb);
+            border-radius: var(--r);
+            padding: 24px;
+            transition: all var(--tr);
+            position: relative;
+            overflow: hidden
+        }
+
+        .card:hover {
+            border-color: rgba(226, 221, 180, .2);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, .3)
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px
+        }
+
+        .card-title {
+            font-size: .8rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--nm)
+        }
+
+        .card-icon {
+            width: 18px;
+            height: 18px;
+            stroke: var(--accent);
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round
+        }
+
+        .card-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 4px
+        }
+
+        .card-subtitle {
+            font-size: .7rem;
+            color: var(--nm)
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: var(--rs);
+            font-size: .8rem;
+            font-weight: 600;
+            letter-spacing: .5px;
+            transition: all var(--tf);
+            border: none;
+            cursor: pointer
+        }
+
+        .btn:active {
+            transform: scale(.96)
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff
+        }
+
+        .btn-primary:hover {
+            background: #c92e2e;
+            box-shadow: 0 4px 20px var(--accent-glow)
+        }
+
+        .btn-secondary {
+            background: var(--nd);
+            color: var(--nl);
+            border: 1px solid var(--nb)
+        }
+
+        .btn-secondary:hover {
+            background: var(--sh);
+            border-color: rgba(226, 221, 180, .2)
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--nt)
+        }
+
+        .btn-ghost:hover {
+            background: var(--nd)
+        }
+
+        .btn-sm {
+            padding: 6px 14px;
+            font-size: .7rem
+        }
+
+        .form-group {
+            margin-bottom: 16px
+        }
+
+        .form-label {
+            display: block;
+            font-size: .7rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--nm);
+            margin-bottom: 6px
+        }
+
+        .form-input,
+        .form-textarea,
+        .form-select {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--s1);
+            border: 1px solid var(--nb);
+            border-radius: var(--rs);
+            color: var(--nl);
+            font-size: .8rem;
+            transition: border-color var(--tf);
+            outline: none
+        }
+
+        .form-input:focus,
+        .form-textarea:focus,
+        .form-select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-dim)
+        }
+
+        .form-textarea {
+            min-height: 80px;
+            resize: vertical
+        }
+
+        .form-select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23F6EFD2' stroke-width='2'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 36px
+        }
+
+        .form-select option {
+            background: var(--s2);
+            color: var(--nl)
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .7);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity var(--tr)
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all
+        }
+
+        .modal {
+            background: var(--s2);
+            border: 1px solid var(--nb);
+            border-radius: var(--rl);
+            padding: 32px;
+            width: 90%;
+            max-width: 480px;
+            max-height: 85vh;
+            overflow-y: auto;
+            transform: scale(.92) translateY(20px);
+            transition: transform var(--tr)
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1) translateY(0)
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px
+        }
+
+        .modal-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: 1px
+        }
+
+        .modal-close {
+            padding: 6px;
+            border-radius: var(--rs);
+            transition: background var(--tf)
+        }
+
+        .modal-close:hover {
+            background: var(--nd)
+        }
+
+        .modal-close svg {
+            width: 20px;
+            height: 20px;
+            stroke: var(--nm);
+            fill: none;
+            stroke-width: 2
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 24px
+        }
+
+        .progress-ring-wrapper {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        .progress-ring {
+            transform: rotate(-90deg)
+        }
+
+        .progress-ring-bg {
+            fill: none;
+            stroke: var(--nb)
+        }
+
+        .progress-ring-fill {
+            fill: none;
+            stroke: var(--accent);
+            stroke-linecap: round;
+            transition: stroke-dashoffset .8s cubic-bezier(.4, 0, .2, 1)
+        }
+
+        .progress-ring-text {
+            position: absolute;
+            font-size: .8rem;
+            font-weight: 700;
+            color: var(--nl)
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            background: var(--s2);
+            border: 1px solid var(--nb);
+            border-radius: var(--rs);
+            transition: all var(--tf);
+            margin-bottom: 8px
+        }
+
+        .task-item:hover {
+            border-color: rgba(226, 221, 180, .2);
+            background: var(--sh)
+        }
+
+        .task-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--nb);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--tf);
+            flex-shrink: 0
+        }
+
+        .task-checkbox:hover {
+            border-color: var(--accent)
+        }
+
+        .task-checkbox.checked {
+            background: var(--accent);
+            border-color: var(--accent)
+        }
+
+        .task-checkbox.checked::after {
+            content: '';
+            width: 6px;
+            height: 10px;
+            border: solid #fff;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg) translate(-1px, -1px)
+        }
+
+        .task-info {
+            flex: 1;
+            min-width: 0
+        }
+
+        .task-title {
+            font-size: .8rem;
+            font-weight: 500;
+            margin-bottom: 2px
+        }
+
+        .task-title.completed {
+            text-decoration: line-through;
+            color: var(--nm)
+        }
+
+        .task-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: .7rem;
+            color: var(--nm)
+        }
+
+        .priority-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .5px;
+            text-transform: uppercase
+        }
+
+        .priority-high {
+            background: var(--accent-dim);
+            color: var(--accent)
+        }
+
+        .priority-medium {
+            background: rgba(246, 239, 210, .1);
+            color: var(--ns)
+        }
+
+        .priority-low {
+            background: var(--nd);
+            color: var(--nm)
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 4px;
+            opacity: 0;
+            transition: opacity var(--tf)
+        }
+
+        .task-item:hover .task-actions {
+            opacity: 1
+        }
+
+        .task-action-btn {
+            padding: 4px;
+            border-radius: 4px;
+            transition: background var(--tf)
+        }
+
+        .task-action-btn:hover {
+            background: var(--nd)
+        }
+
+        .task-action-btn svg {
+            width: 16px;
+            height: 16px;
+            stroke: var(--nm);
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round
+        }
+
+        .task-action-btn:hover svg {
+            stroke: var(--accent)
+        }
+
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--nb)
+        }
+
+        .tab {
+            padding: 10px 20px;
+            font-size: .8rem;
+            font-weight: 500;
+            color: var(--nm);
+            border-bottom: 2px solid transparent;
+            transition: all var(--tf);
+            cursor: pointer;
+            letter-spacing: .5px
+        }
+
+        .tab:hover {
+            color: var(--nl)
+        }
+
+        .tab.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent)
+        }
+
+        .calendar-wrapper {
+            background: var(--s2);
+            border: 1px solid var(--nb);
+            border-radius: var(--r);
+            padding: 24px
+        }
+
+        .calendar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px
+        }
+
+        .calendar-month {
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: 1px
+        }
+
+        .cal-nav-btn {
+            padding: 6px 10px;
+            border-radius: var(--rs);
+            background: var(--nd);
+            transition: background var(--tf)
+        }
+
+        .cal-nav-btn:hover {
+            background: var(--accent-dim);
+            color: var(--accent)
+        }
+
+        .cal-nav-btn svg {
+            width: 16px;
+            height: 16px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px
+        }
+
+        .calendar-day-label {
+            text-align: center;
+            font-size: .7rem;
+            font-weight: 600;
+            color: var(--nm);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 8px 4px
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 8px 4px;
+            border-radius: var(--rs);
+            font-size: .8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--tf);
+            position: relative;
+            min-height: 48px
+        }
+
+        .calendar-day:hover {
+            background: var(--nd)
+        }
+
+        .calendar-day.today {
+            background: var(--accent-dim);
+            color: var(--accent);
+            font-weight: 700
+        }
+
+        .calendar-day.other-month {
+            color: var(--nm);
+            opacity: .4
+        }
+
+        .event-dots {
+            display: flex;
+            gap: 3px;
+            margin-top: 4px
+        }
+
+        .event-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--accent)
+        }
+
+        .event-dot.birthday {
+            background: #F6EFD2
+        }
+
+        .event-dot.meeting {
+            background: #E2DDB4
+        }
+
+        .event-dot.reminder {
+            background: rgba(246, 239, 210, .5)
+        }
+
+        .timer-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 32px
+        }
+
+        .timer-display {
+            position: relative;
+            width: 280px;
+            height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        .timer-ring {
+            position: absolute;
+            inset: 0;
+            transform: rotate(-90deg)
+        }
+
+        .timer-ring-bg {
+            fill: none;
+            stroke: var(--nb);
+            stroke-width: 6
+        }
+
+        .timer-ring-fill {
+            fill: none;
+            stroke: var(--accent);
+            stroke-width: 6;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1s linear
+        }
+
+        .timer-time {
+            font-size: 3rem;
+            font-weight: 300;
+            letter-spacing: 4px;
+            font-variant-numeric: tabular-nums
+        }
+
+        .timer-label {
+            font-size: .7rem;
+            color: var(--nm);
+            text-transform: uppercase;
+            letter-spacing: 2px
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 16px
+        }
+
+        .timer-mode-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px
+        }
+
+        .timer-mode-tab {
+            padding: 8px 20px;
+            border-radius: var(--rs);
+            font-size: .8rem;
+            font-weight: 500;
+            background: var(--nd);
+            color: var(--nm);
+            transition: all var(--tf)
+        }
+
+        .timer-mode-tab.active,
+        .timer-mode-tab:hover {
+            background: var(--accent-dim);
+            color: var(--accent)
+        }
+
+        .custom-dur {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px
+        }
+
+        .custom-dur .form-input {
+            width: 100px;
+            text-align: center
+        }
+
+        .goal-card {
+            background: var(--s2);
+            border: 1px solid var(--nb);
+            border-radius: var(--r);
+            padding: 24px;
+            transition: all var(--tr)
+        }
+
+        .goal-card:hover {
+            border-color: rgba(226, 221, 180, .2);
+            transform: translateY(-2px)
+        }
+
+        .goal-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 16px
+        }
+
+        .goal-title {
+            font-size: 1rem;
+            font-weight: 600
+        }
+
+        .goal-desc {
+            font-size: .7rem;
+            color: var(--nm);
+            margin-bottom: 16px;
+            line-height: 1.5
+        }
+
+        .milestone-list {
+            margin-top: 12px
+        }
+
+        .milestone-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--nd);
+            font-size: .8rem;
+            color: var(--nt)
+        }
+
+        .milestone-item:last-child {
+            border-bottom: none
+        }
+
+        .milestone-checkbox {
+            width: 16px;
+            height: 16px;
+            border: 1.5px solid var(--nb);
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--tf);
+            flex-shrink: 0
+        }
+
+        .milestone-checkbox:hover {
+            border-color: var(--accent)
+        }
+
+        .milestone-checkbox.checked {
+            background: var(--accent);
+            border-color: var(--accent)
+        }
+
+        .milestone-checkbox.checked::after {
+            content: '';
+            width: 5px;
+            height: 8px;
+            border: solid #fff;
+            border-width: 0 1.5px 1.5px 0;
+            transform: rotate(45deg) translate(-1px, -1px)
+        }
+
+        .milestone-text.completed {
+            text-decoration: line-through;
+            color: var(--nm)
+        }
+
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px
+        }
+
+        .note-card {
+            background: var(--s2);
+            border: 1px solid var(--nb);
+            border-radius: var(--r);
+            padding: 20px;
+            transition: all var(--tr);
+            cursor: pointer
+        }
+
+        .note-card:hover {
+            border-color: rgba(226, 221, 180, .2);
+            transform: translateY(-2px)
+        }
+
+        .note-title {
+            font-size: .8rem;
+            font-weight: 600;
+            margin-bottom: 8px
+        }
+
+        .note-preview {
+            font-size: .7rem;
+            color: var(--nm);
+            line-height: 1.6;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 12px
+        }
+
+        .note-timestamp {
+            font-size: 10px;
+            color: var(--nm)
+        }
+
+        .robotics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px
+        }
+
+        .robotics-card {
+            background: var(--s2);
+            border: 1px solid var(--nb);
+            border-radius: var(--r);
+            padding: 24px;
+            transition: all var(--tr)
+        }
+
+        .robotics-card:hover {
+            border-color: rgba(226, 221, 180, .2);
+            transform: translateY(-2px)
+        }
+
+        .robotics-card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 8px
+        }
+
+        .robotics-card-desc {
+            font-size: .7rem;
+            color: var(--nm);
+            line-height: 1.5
+        }
+
+        .robotics-notes-area {
+            margin-top: 24px
+        }
+
+        .robotics-notes-textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 16px;
+            background: var(--s2);
+            border: 1px solid var(--nb);
+            border-radius: var(--r);
+            color: var(--nl);
+            font-size: .8rem;
+            line-height: 1.6;
+            resize: vertical;
+            outline: none;
+            transition: border-color var(--tf)
+        }
+
+        .robotics-notes-textarea:focus {
+            border-color: var(--accent)
+        }
+
+        .finance-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 400px;
+            text-align: center;
+            padding: 40px
+        }
+
+        .finance-placeholder svg {
+            width: 64px;
+            height: 64px;
+            stroke: var(--accent);
+            fill: none;
+            stroke-width: 1.5;
+            margin-bottom: 24px
+        }
+
+        .finance-placeholder h3 {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 8px
+        }
+
+        .finance-placeholder p {
+            font-size: .8rem;
+            color: var(--nm);
+            max-width: 400px;
+            line-height: 1.6
+        }
+
+        .finance-embed {
+            width: 100%;
+            min-height: calc(100vh - 200px);
+            border: 1px solid var(--nb);
+            border-radius: var(--r);
+            overflow: hidden
+        }
+
+        .finance-embed iframe {
+            width: 100%;
+            height: 100%;
+            min-height: calc(100vh - 200px);
+            border: none
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            text-align: center
+        }
+
+        .empty-state svg {
+            width: 48px;
+            height: 48px;
+            stroke: var(--nm);
+            fill: none;
+            stroke-width: 1.5;
+            margin-bottom: 16px
+        }
+
+        .empty-state h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--nt)
+        }
+
+        .empty-state p {
+            font-size: .7rem;
+            color: var(--nm);
+            margin-bottom: 20px
+        }
+
+        .section-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px
+        }
+
+        /* Image Sequence Hero */
+        .seq-hero {
+            position: relative;
+            width: 100%;
+            height: 320px;
+            margin-bottom: 36px;
+            overflow: hidden;
+            border-radius: var(--rl);
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        .seq-hero canvas {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain
+        }
+
+        .seq-hero .seq-loading {
+            position: absolute;
+            font-size: .7rem;
+            color: var(--nm);
+            letter-spacing: 1px;
+            text-transform: uppercase
+        }
+
+        @media(max-width:768px) {
+            .sidebar {
+                display: none
+            }
+
+            .mobile-nav {
+                display: flex
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 24px 16px 100px
+            }
+
+            .sidebar.collapsed~.main-content {
+                margin-left: 0
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr
+            }
+
+            .hero-section {
+                height: 160px;
+                margin-bottom: 24px
+            }
+
+            .seq-hero {
+                height: 200px
+            }
+
+            .timer-display {
+                width: 220px;
+                height: 220px
+            }
+
+            .timer-time {
+                font-size: 2.2rem
+            }
+
+            .modal {
+                width: 95%;
+                padding: 24px
+            }
+
+            .calendar-day {
+                min-height: 36px;
+                font-size: .7rem
+            }
+
+            .notes-grid {
+                grid-template-columns: 1fr
+            }
+        }
+
+        @media(max-width:480px) {
+            .page-title {
+                font-size: 1.5rem
+            }
+
+            .section-toolbar {
+                flex-direction: column;
+                align-items: stretch
+            }
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0)
+            }
+
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        @keyframes spinR {
+            from {
+                transform: rotate(360deg)
+            }
+
+            to {
+                transform: rotate(0)
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: .6
+            }
+
+            50% {
+                opacity: 1
+            }
+        }
+
+        @keyframes dashFlow {
+            to {
+                stroke-dashoffset: -40
+            }
+        }
+
+        @keyframes orbitMove {
+            from {
+                transform: rotate(0) translateX(60px) rotate(0)
+            }
+
+            to {
+                transform: rotate(360deg) translateX(60px) rotate(-360deg)
+            }
+        }
+
+        .hero-ring-1 {
+            animation: spin 20s linear infinite
+        }
+
+        .hero-ring-2 {
+            animation: spinR 15s linear infinite
+        }
+
+        .hero-ring-3 {
+            animation: spin 25s linear infinite
+        }
+
+        .hero-flow-line {
+            stroke-dasharray: 20 20;
+            animation: dashFlow 2s linear infinite
+        }
+
+        .hero-orbit-node {
+            animation: orbitMove 8s linear infinite
+        }
+
+        .hero-pulse {
+            animation: pulse 3s ease-in-out infinite
+        }
+    </style>
+</head>
+
+<body>
+    <nav id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                    <circle cx="14" cy="14" r="12" stroke="#E43636" stroke-width="2" />
+                    <circle cx="14" cy="14" r="6" stroke="#E43636" stroke-width="1.5" />
+                    <circle cx="14" cy="14" r="2" fill="#E43636" />
+                </svg>
+                <span class="logo-text">ODIN</span>
+            </div>
+            <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar"><svg viewBox="0 0 24 24">
+                    <line x1="3" y1="6" x2="21" y2="6" />
+                    <line x1="3" y1="12" x2="21" y2="12" />
+                    <line x1="3" y1="18" x2="21" y2="18" />
+                </svg></button>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#" data-page="home" class="nav-link active"><span class="nav-icon"><svg viewBox="0 0 24 24">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+                            <polyline points="9 22 9 12 15 12 15 22" />
+                        </svg></span><span class="nav-label">Home</span></a></li>
+            <li><a href="#" data-page="tasks" class="nav-link"><span class="nav-icon"><svg viewBox="0 0 24 24">
+                            <path d="M9 11l3 3L22 4" />
+                            <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
+                        </svg></span><span class="nav-label">Tasks</span></a></li>
+            <li><a href="#" data-page="calendar" class="nav-link"><span class="nav-icon"><svg viewBox="0 0 24 24">
+                            <rect x="3" y="4" width="18" height="18" rx="2" />
+                            <line x1="16" y1="2" x2="16" y2="6" />
+                            <line x1="8" y1="2" x2="8" y2="6" />
+                            <line x1="3" y1="10" x2="21" y2="10" />
+                        </svg></span><span class="nav-label">Calendar</span></a></li>
+            <li><a href="#" data-page="goals" class="nav-link"><span class="nav-icon"><svg viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10" />
+                            <circle cx="12" cy="12" r="6" />
+                            <circle cx="12" cy="12" r="2" />
+                        </svg></span><span class="nav-label">Goals</span></a></li>
+            <li><a href="#" data-page="focus" class="nav-link"><span class="nav-icon"><svg viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10" />
+                            <polyline points="12 6 12 12 16 14" />
+                        </svg></span><span class="nav-label">Focus</span></a></li>
+            <li><a href="#" data-page="finance" class="nav-link"><span class="nav-icon"><svg viewBox="0 0 24 24">
+                            <rect x="2" y="5" width="20" height="14" rx="2" />
+                            <line x1="2" y1="10" x2="22" y2="10" />
+                        </svg></span><span class="nav-label">Finance</span></a></li>
+            <li><a href="#" data-page="robotics" class="nav-link"><span class="nav-icon"><svg viewBox="0 0 24 24">
+                            <rect x="4" y="4" width="16" height="16" rx="2" />
+                            <circle cx="9" cy="10" r="1.5" fill="currentColor" />
+                            <circle cx="15" cy="10" r="1.5" fill="currentColor" />
+                            <path d="M9 15h6" />
+                            <line x1="12" y1="2" x2="12" y2="4" />
+                        </svg></span><span class="nav-label">Robotics</span></a></li>
+            <li><a href="#" data-page="personal" class="nav-link"><span class="nav-icon"><svg viewBox="0 0 24 24">
+                            <rect x="3" y="11" width="18" height="11" rx="2" />
+                            <path d="M7 11V7a5 5 0 0110 0v4" />
+                        </svg></span><span class="nav-label">Personal</span></a></li>
+        </ul>
+    </nav>
+
+    <nav id="mobileNav" class="mobile-nav">
+        <a href="#" data-page="home" class="mobile-nav-link active"><svg viewBox="0 0 24 24">
+                <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+                <polyline points="9 22 9 12 15 12 15 22" />
+            </svg>Home</a>
+        <a href="#" data-page="tasks" class="mobile-nav-link"><svg viewBox="0 0 24 24">
+                <path d="M9 11l3 3L22 4" />
+                <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
+            </svg>Tasks</a>
+        <a href="#" data-page="calendar" class="mobile-nav-link"><svg viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>Cal</a>
+        <a href="#" data-page="goals" class="mobile-nav-link"><svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10" />
+                <circle cx="12" cy="12" r="6" />
+                <circle cx="12" cy="12" r="2" />
+            </svg>Goals</a>
+        <a href="#" data-page="focus" class="mobile-nav-link"><svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+            </svg>Focus</a>
+        <a href="#" data-page="finance" class="mobile-nav-link"><svg viewBox="0 0 24 24">
+                <rect x="2" y="5" width="20" height="14" rx="2" />
+                <line x1="2" y1="10" x2="22" y2="10" />
+            </svg>Finance</a>
+        <a href="#" data-page="robotics" class="mobile-nav-link"><svg viewBox="0 0 24 24">
+                <rect x="4" y="4" width="16" height="16" rx="2" />
+                <circle cx="9" cy="10" r="1.5" fill="currentColor" />
+                <circle cx="15" cy="10" r="1.5" fill="currentColor" />
+            </svg>Robot</a>
+        <a href="#" data-page="personal" class="mobile-nav-link"><svg viewBox="0 0 24 24">
+                <rect x="3" y="11" width="18" height="11" rx="2" />
+                <path d="M7 11V7a5 5 0 0110 0v4" />
+            </svg>Vault</a>
+    </nav>
+
+    <main id="mainContent" class="main-content">
+
+        <!-- HOME -->
+        <section id="page-home" class="page active">
+            <div class="seq-hero" id="seqHero">
+                <span class="seq-loading" id="seqLoading">Loading animation...</span>
+                <canvas id="seqCanvas" width="1280" height="720"></canvas>
+            </div>
+            <div class="page-header">
+                <h1 class="page-title">Command Center</h1>
+                <p class="page-subtitle">Your mission overview for today</p>
+            </div>
+            <div class="dashboard-grid" id="homeDashboard"></div>
+        </section>
+
+        <!-- TASKS -->
+        <section id="page-tasks" class="page">
+            <div class="hero-section">
+                <div class="hero-svg-container"><svg viewBox="0 0 200 200" fill="none">
+                        <line x1="20" y1="60" x2="180" y2="60" stroke="#E43636" stroke-width=".5" opacity=".3"
+                            class="hero-flow-line" />
+                        <line x1="40" y1="100" x2="160" y2="100" stroke="#E2DDB4" stroke-width=".5" opacity=".2"
+                            class="hero-flow-line" style="animation-delay:-.5s" />
+                        <line x1="20" y1="140" x2="180" y2="140" stroke="#E43636" stroke-width=".5" opacity=".3"
+                            class="hero-flow-line" style="animation-delay:-1s" />
+                        <circle cx="50" cy="60" r="4" fill="#E43636" opacity=".6" class="hero-pulse" />
+                        <circle cx="100" cy="100" r="3" fill="#F6EFD2" opacity=".4" class="hero-pulse"
+                            style="animation-delay:-1s" />
+                        <circle cx="150" cy="140" r="4" fill="#E43636" opacity=".6" class="hero-pulse"
+                            style="animation-delay:-2s" />
+                    </svg></div>
+            </div>
+            <div class="page-header">
+                <h1 class="page-title">Tasks</h1>
+                <p class="page-subtitle">Manage your daily objectives</p>
+            </div>
+            <div class="section-toolbar">
+                <div class="tabs" id="taskTabs"><button class="tab active" data-tab="active">Active</button><button
+                        class="tab" data-tab="completed">Completed</button></div>
+                <button class="btn btn-primary" id="addTaskBtn"><svg width="16" height="16" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <line x1="12" y1="5" x2="12" y2="19" />
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>Add Task</button>
+            </div>
+            <div style="margin-bottom:16px"><input type="text" class="form-input" id="quickTaskInput"
+                    placeholder="Quick add — type a task and press Enter"
+                    style="background:var(--s2);border-color:var(--nb);font-size:.85rem;padding:12px 16px" /></div>
+            <div id="activeTasksList"></div>
+            <div id="completedTasksList" style="display:none"></div>
+        </section>
+
+        <!-- CALENDAR -->
+        <section id="page-calendar" class="page">
+            <div class="hero-section">
+                <div class="hero-svg-container"><svg viewBox="0 0 200 200" fill="none">
+                        <ellipse cx="100" cy="100" rx="80" ry="30" stroke="#E43636" stroke-width=".5" opacity=".25"
+                            class="hero-ring-1" style="animation-duration:30s" />
+                        <ellipse cx="100" cy="100" rx="60" ry="50" stroke="#E2DDB4" stroke-width=".5" opacity=".15"
+                            class="hero-ring-2" style="animation-duration:25s" />
+                        <circle cx="100" cy="100" r="5" fill="#E43636" opacity=".6" class="hero-pulse" />
+                    </svg></div>
+            </div>
+            <div class="page-header">
+                <h1 class="page-title">Calendar</h1>
+                <p class="page-subtitle">Schedule and track your events</p>
+            </div>
+            <div class="calendar-wrapper">
+                <div class="calendar-header">
+                    <button class="cal-nav-btn" id="calPrev"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <polyline points="15 18 9 12 15 6" />
+                        </svg></button>
+                    <h2 class="calendar-month" id="calMonthLabel"></h2>
+                    <button class="cal-nav-btn" id="calNext"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <polyline points="9 18 15 12 9 6" />
+                        </svg></button>
+                </div>
+                <div class="calendar-grid" id="calendarGrid"></div>
+            </div>
+        </section>
+
+        <!-- GOALS -->
+        <section id="page-goals" class="page">
+            <div class="hero-section">
+                <div class="hero-svg-container"><svg viewBox="0 0 200 200" fill="none">
+                        <circle cx="100" cy="100" r="80" stroke="#E2DDB4" stroke-width="4" opacity=".1" />
+                        <circle cx="100" cy="100" r="80" stroke="#E43636" stroke-width="4" opacity=".5"
+                            stroke-dasharray="377 503" stroke-linecap="round"
+                            style="transform:rotate(-90deg);transform-origin:center">
+                            <animate attributeName="stroke-dasharray" values="0 503;377 503;0 503" dur="4s"
+                                repeatCount="indefinite" />
+                        </circle>
+                        <circle cx="100" cy="100" r="4" fill="#E43636" class="hero-pulse" />
+                    </svg></div>
+            </div>
+            <div class="page-header">
+                <h1 class="page-title">Goals</h1>
+                <p class="page-subtitle">Track your long-term objectives</p>
+            </div>
+            <div class="section-toolbar">
+                <div></div><button class="btn btn-primary" id="addGoalBtn"><svg width="16" height="16"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <line x1="12" y1="5" x2="12" y2="19" />
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>Add Goal</button>
+            </div>
+            <div class="dashboard-grid" id="goalsList"></div>
+        </section>
+
+        <!-- FOCUS -->
+        <section id="page-focus" class="page">
+            <div class="page-header" style="text-align:center">
+                <h1 class="page-title">Focus Timer</h1>
+                <p class="page-subtitle">Deep work, distraction free</p>
+            </div>
+            <div class="timer-container">
+                <div class="timer-mode-tabs" id="timerModeTabs"><button class="timer-mode-tab active"
+                        data-mode="pomodoro">Pomodoro</button><button class="timer-mode-tab"
+                        data-mode="custom">Custom</button></div>
+                <div class="custom-dur" id="customDurationWrap" style="display:none"><label class="form-label"
+                        style="margin:0">Minutes:</label><input type="number" class="form-input" id="customMinutes"
+                        min="1" max="120" value="30" /><button class="btn btn-secondary btn-sm"
+                        id="setCustomBtn">Set</button></div>
+                <div class="timer-display"><svg class="timer-ring" viewBox="0 0 280 280">
+                        <circle cx="140" cy="140" r="130" class="timer-ring-bg" />
+                        <circle cx="140" cy="140" r="130" class="timer-ring-fill" id="timerRingFill" />
+                    </svg>
+                    <div style="text-align:center">
+                        <div class="timer-time" id="timerTime">25:00</div>
+                        <div class="timer-label" id="timerLabel">Focus</div>
+                    </div>
+                </div>
+                <div class="timer-controls"><button class="btn btn-primary" id="timerStartBtn">Start</button><button
+                        class="btn btn-secondary" id="timerPauseBtn" disabled>Pause</button><button
+                        class="btn btn-ghost" id="timerResetBtn">Reset</button></div>
+            </div>
+        </section>
+
+        <!-- FINANCE -->
+        <section id="page-finance" class="page">
+            <div class="page-header">
+                <h1 class="page-title">Finance</h1>
+                <p class="page-subtitle">FinTracK — Personal finance management</p>
+            </div>
+            <div class="finance-placeholder" id="financePlaceholder">
+                <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="5" width="20" height="14" rx="2" />
+                    <line x1="2" y1="10" x2="22" y2="10" />
+                </svg>
+                <h3>FinTracK Integration</h3>
+                <p>Configure the path to your fintractk project to embed it here.</p>
+                <div style="margin-top:20px"><label class="form-label">FinTracK URL</label>
+                    <div style="display:flex;gap:8px;max-width:400px;margin:0 auto"><input type="text"
+                            class="form-input" id="fintractkUrl" placeholder="e.g. ./fintractk/index.html" /><button
+                            class="btn btn-primary btn-sm" id="loadFintrackBtn">Load</button></div>
+                </div>
+            </div>
+            <div class="finance-embed" id="financeEmbed" style="display:none"><iframe id="financeIframe"
+                    title="FinTracK"></iframe></div>
+        </section>
+
+        <!-- ROBOTICS -->
+        <section id="page-robotics" class="page">
+            <div class="page-header">
+                <h1 class="page-title">Robotics</h1>
+                <p class="page-subtitle">Workspace for robotics projects</p>
+            </div>
+            <div class="section-toolbar">
+                <div></div><button class="btn btn-primary" id="addRoboticsBtn"><svg width="16" height="16"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <line x1="12" y1="5" x2="12" y2="19" />
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>Add Project</button>
+            </div>
+            <div class="robotics-grid" id="roboticsList"></div>
+            <div class="robotics-notes-area">
+                <h3
+                    style="font-size:.9rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--nm);margin-bottom:12px">
+                    Quick Notes</h3>
+                <textarea class="robotics-notes-textarea" id="roboticsNotes"
+                    placeholder="Write quick robotics notes here..."></textarea>
+                <div style="margin-top:8px;text-align:right"><button class="btn btn-secondary btn-sm"
+                        id="saveRoboticsNotesBtn">Save Notes</button></div>
+            </div>
+        </section>
+
+        <!-- PERSONAL -->
+        <section id="page-personal" class="page">
+            <div class="hero-section">
+                <div class="hero-svg-container"><svg viewBox="0 0 200 200" fill="none">
+                        <rect x="60" y="60" width="80" height="80" rx="8" stroke="#E43636" stroke-width=".8"
+                            opacity=".3" class="hero-pulse" />
+                        <rect x="70" y="70" width="60" height="60" rx="4" stroke="#E2DDB4" stroke-width=".5"
+                            opacity=".2" />
+                        <circle cx="100" cy="95" r="3" fill="#E43636" opacity=".5" />
+                    </svg></div>
+            </div>
+            <div class="page-header">
+                <h1 class="page-title">Personal Vault</h1>
+                <p class="page-subtitle">Your private notes and thoughts</p>
+            </div>
+            <div class="section-toolbar">
+                <div></div><button class="btn btn-primary" id="addNoteBtn"><svg width="16" height="16"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <line x1="12" y1="5" x2="12" y2="19" />
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>Add Note</button>
+            </div>
+            <div class="notes-grid" id="notesList"></div>
+        </section>
+
+    </main>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="modalContent">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">Modal</h2><button class="modal-close" id="modalClose"><svg
+                        viewBox="0 0 24 24">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg></button>
+            </div>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- Image Sequence Player -->
+    <script>
+        (function () {
+            const TOTAL = 128;
+            const FPS = 24;
+            const canvas = document.getElementById('seqCanvas');
+            const ctx = canvas.getContext('2d');
+            const loading = document.getElementById('seqLoading');
+            const frames = [];
+            let loaded = 0;
+            let currentFrame = 0;
+
+            for (let i = 0; i < TOTAL; i++) {
+                const img = new Image();
+                img.src = 'final/final_' + String(i).padStart(3, '0') + '.jpg';
+                img.onload = () => {
+                    loaded++;
+                    if (loading) loading.textContent = 'Loading ' + Math.round((loaded / TOTAL) * 100) + '%';
+                    if (loaded === TOTAL) {
+                        if (loading) loading.style.display = 'none';
+                        canvas.width = frames[0].naturalWidth;
+                        canvas.height = frames[0].naturalHeight;
+                        playLoop();
+                    }
+                };
+                frames.push(img);
+            }
+
+            function drawFrame() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(frames[currentFrame], 0, 0, canvas.width, canvas.height);
+                currentFrame = (currentFrame + 1) % TOTAL;
+            }
+
+            function playLoop() {
+                drawFrame();
+                setTimeout(() => requestAnimationFrame(playLoop), 1000 / FPS);
+            }
+        })();
+    </script>
+
+    <script src="js/app.js"></script>
+</body>
+
+</html>

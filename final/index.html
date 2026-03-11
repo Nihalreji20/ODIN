@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ODIN — Personal Command Center</title>
+    <meta name="description"
+        content="ODIN: A personal life management web app — tasks, calendar, goals, timer, finance, robotics, notes." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="css/styles.css" />
+</head>
+
+<body>
+
+    <!-- ===== SIDEBAR ===== -->
+    <nav id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                    <circle cx="14" cy="14" r="12" stroke="#E43636" stroke-width="1.5" />
+                    <circle cx="14" cy="14" r="4" fill="#E43636" opacity="0.8" />
+                    <circle cx="14" cy="14" r="8" stroke="#E43636" stroke-width="0.5" opacity="0.4" />
+                </svg>
+                <span class="logo-text">ODIN</span>
+            </div>
+            <button id="sidebarToggle" class="sidebar-toggle" aria-label="Toggle sidebar">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round">
+                    <line x1="3" y1="6" x2="21" y2="6" />
+                    <line x1="3" y1="12" x2="21" y2="12" />
+                    <line x1="3" y1="18" x2="21" y2="18" />
+                </svg>
+            </button>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#" data-page="home" class="nav-link active">
+                    <span class="nav-icon"><svg viewBox="0 0 24 24">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+                            <polyline points="9 22 9 12 15 12 15 22" />
+                        </svg></span>
+                    <span class="nav-label">Home</span></a></li>
+            <li><a href="#" data-page="tasks" class="nav-link">
+                    <span class="nav-icon"><svg viewBox="0 0 24 24">
+                            <path d="M9 11l3 3L22 4" />
+                            <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
+                        </svg></span>
+                    <span class="nav-label">Tasks</span></a></li>
+            <li><a href="#" data-page="calendar" class="nav-link">
+                    <span class="nav-icon"><svg viewBox="0 0 24 24">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                            <line x1="16" y1="2" x2="16" y2="6" />
+                            <line x1="8" y1="2" x2="8" y2="6" />
+                            <line x1="3" y1="10" x2="21" y2="10" />
+                        </svg></span>
+                    <span class="nav-label">Calendar</span></a></li>
+            <li><a href="#" data-page="goals" class="nav-link">
+                    <span class="nav-icon"><svg viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10" />
+                            <circle cx="12" cy="12" r="6" />
+                            <circle cx="12" cy="12" r="2" />
+                        </svg></span>
+                    <span class="nav-label">Goals</span></a></li>
+            <li><a href="#" data-page="timer" class="nav-link">
+                    <span class="nav-icon"><svg viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10" />
+                            <polyline points="12 6 12 12 16 14" />
+                        </svg></span>
+                    <span class="nav-label">Focus</span></a></li>
+            <li><a href="#" data-page="finance" class="nav-link">
+                    <span class="nav-icon"><svg viewBox="0 0 24 24">
+                            <rect x="2" y="5" width="20" height="14" rx="2" />
+                            <line x1="2" y1="10" x2="22" y2="10" />
+                        </svg></span>
+                    <span class="nav-label">Finance</span></a></li>
+            <li><a href="#" data-page="robotics" class="nav-link">
+                    <span class="nav-icon"><svg viewBox="0 0 24 24">
+                            <rect x="4" y="4" width="16" height="16" rx="2" />
+                            <line x1="9" y1="1" x2="9" y2="4" />
+                            <line x1="15" y1="1" x2="15" y2="4" />
+                            <line x1="9" y1="20" x2="9" y2="23" />
+                            <line x1="15" y1="20" x2="15" y2="23" />
+                            <line x1="20" y1="9" x2="23" y2="9" />
+                            <line x1="20" y1="14" x2="23" y2="14" />
+                            <line x1="1" y1="9" x2="4" y2="9" />
+                            <line x1="1" y1="14" x2="4" y2="14" />
+                        </svg></span>
+                    <span class="nav-label">Robotics</span></a></li>
+            <li><a href="#" data-page="personal" class="nav-link">
+                    <span class="nav-icon"><svg viewBox="0 0 24 24">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                            <path d="M7 11V7a5 5 0 0110 0v4" />
+                        </svg></span>
+                    <span class="nav-label">Personal</span></a></li>
+        </ul>
+    </nav>
+
+    <!-- ===== MOBILE NAV ===== -->
+    <nav id="mobileNav" class="mobile-nav">
+        <a href="#" data-page="home" class="mobile-nav-link active"><svg viewBox="0 0 24 24" width="20" height="20"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+            </svg></a>
+        <a href="#" data-page="tasks" class="mobile-nav-link"><svg viewBox="0 0 24 24" width="20" height="20"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 11l3 3L22 4" />
+                <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
+            </svg></a>
+        <a href="#" data-page="calendar" class="mobile-nav-link"><svg viewBox="0 0 24 24" width="20" height="20"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+            </svg></a>
+        <a href="#" data-page="goals" class="mobile-nav-link"><svg viewBox="0 0 24 24" width="20" height="20"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <circle cx="12" cy="12" r="6" />
+                <circle cx="12" cy="12" r="2" />
+            </svg></a>
+        <a href="#" data-page="timer" class="mobile-nav-link"><svg viewBox="0 0 24 24" width="20" height="20"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+            </svg></a>
+        <a href="#" data-page="finance" class="mobile-nav-link"><svg viewBox="0 0 24 24" width="20" height="20"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="5" width="20" height="14" rx="2" />
+                <line x1="2" y1="10" x2="22" y2="10" />
+            </svg></a>
+        <a href="#" data-page="robotics" class="mobile-nav-link"><svg viewBox="0 0 24 24" width="20" height="20"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="4" width="16" height="16" rx="2" />
+                <line x1="9" y1="1" x2="9" y2="4" />
+                <line x1="15" y1="1" x2="15" y2="4" />
+            </svg></a>
+        <a href="#" data-page="personal" class="mobile-nav-link"><svg viewBox="0 0 24 24" width="20" height="20"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" />
+                <path d="M7 11V7a5 5 0 0110 0v4" />
+            </svg></a>
+    </nav>
+
+    <!-- ===== MAIN ===== -->
+    <main id="mainContent" class="main-content">
+
+        <!-- ======== HOME ======== -->
+        <section id="page-home" class="page active">
+            <div class="hero-section">
+                <div class="hero-svg-container">
+                    <!-- Odin Eye Interface: rotating rings + orbiting nodes -->
+                    <svg viewBox="0 0 240 240" fill="none">
+                        <g class="rotate-cw">
+                            <circle cx="120" cy="120" r="90" stroke="#E43636" stroke-width="0.5" opacity="0.3" />
+                        </g>
+                        <g class="rotate-ccw">
+                            <circle cx="120" cy="120" r="70" stroke="#E43636" stroke-width="0.8" opacity="0.2" />
+                        </g>
+                        <g class="rotate-cw" style="animation-duration:20s">
+                            <circle cx="120" cy="120" r="50" stroke="#E43636" stroke-width="0.5" opacity="0.15" />
+                        </g>
+                        <!-- Orbiting nodes -->
+                        <g class="orbit" style="animation-duration:10s">
+                            <circle cx="120" cy="30" r="3" fill="#E43636" opacity="0.7" />
+                        </g>
+                        <g class="orbit" style="animation-duration:7s">
+                            <circle cx="120" cy="50" r="2" fill="#E43636" opacity="0.5" />
+                        </g>
+                        <g class="orbit" style="animation-duration:14s">
+                            <circle cx="120" cy="40" r="2.5" fill="#E43636" opacity="0.4" />
+                        </g>
+                        <!-- Center eye -->
+                        <circle cx="120" cy="120" r="12" stroke="#E43636" stroke-width="1.5" opacity="0.6" />
+                        <circle cx="120" cy="120" r="4" fill="#E43636" class="pulse-glow" />
+                        <!-- Glow pulse rings -->
+                        <circle cx="120" cy="120" r="30" stroke="#E43636" stroke-width="0.3" class="pulse-glow"
+                            style="animation-delay:-1s" />
+                        <circle cx="120" cy="120" r="105" stroke="#E43636" stroke-width="0.3" class="pulse-glow"
+                            style="animation-delay:-2s" />
+                    </svg>
+                </div>
+                <div class="hero-text">
+                    <h1 class="greeting" id="greeting">Welcome back, <span>Commander</span></h1>
+                    <p class="hero-sub">Your personal command center awaits.</p>
+                </div>
+            </div>
+            <div class="dashboard-grid">
+                <div class="card dash-card" id="dashTasks">
+                    <h3>Tasks</h3>
+                    <div class="dash-stats" id="dashTaskStats">
+                        <div class="stat"><span class="stat-num" id="activeTaskCount">0</span><span
+                                class="stat-label">Active</span></div>
+                        <div class="stat"><span class="stat-num" id="completedTaskCount">0</span><span
+                                class="stat-label">Done</span></div>
+                        <div class="stat"><span class="stat-num" id="highPriorityCount">0</span><span
+                                class="stat-label">High</span></div>
+                    </div>
+                    <div id="dashTopTasks" class="dash-list"></div>
+                </div>
+                <div class="card dash-card" id="dashEvents">
+                    <h3>Upcoming</h3>
+                    <div id="dashUpcoming" class="dash-list">
+                        <p class="empty-text">No upcoming events</p>
+                    </div>
+                </div>
+                <div class="card dash-card" id="dashGoals">
+                    <h3>Goals</h3>
+                    <div class="dash-stats" id="dashGoalStats">
+                        <div class="stat"><span class="stat-num" id="activeGoalCount">0</span><span
+                                class="stat-label">Active</span></div>
+                        <div class="stat"><span class="stat-num" id="completedGoalCount">0</span><span
+                                class="stat-label">Done</span></div>
+                    </div>
+                </div>
+                <div class="card dash-card dash-timer-card" onclick="navigateTo('timer')">
+                    <h3>Quick Focus</h3>
+                    <p class="empty-text">Start a 25-min session</p>
+                    <button class="btn btn-accent" id="dashTimerBtn">Launch Timer</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======== TASKS ======== -->
+        <section id="page-tasks" class="page">
+            <div class="page-hero">
+                <div class="page-hero-svg">
+                    <!-- Task Flow Network: nodes + animated connecting lines -->
+                    <svg viewBox="0 0 200 140" fill="none">
+                        <line x1="30" y1="70" x2="80" y2="40" stroke="#E43636" stroke-width="0.5" opacity="0.3"
+                            stroke-dasharray="4 4" class="flow-line" />
+                        <line x1="80" y1="40" x2="140" y2="60" stroke="#E43636" stroke-width="0.5" opacity="0.3"
+                            stroke-dasharray="4 4" class="flow-line" style="animation-delay:-1s" />
+                        <line x1="140" y1="60" x2="170" y2="100" stroke="#E43636" stroke-width="0.5" opacity="0.3"
+                            stroke-dasharray="4 4" class="flow-line" style="animation-delay:-2s" />
+                        <line x1="30" y1="70" x2="60" y2="110" stroke="#E43636" stroke-width="0.5" opacity="0.3"
+                            stroke-dasharray="4 4" class="flow-line" style="animation-delay:-0.5s" />
+                        <line x1="60" y1="110" x2="140" y2="60" stroke="#E43636" stroke-width="0.5" opacity="0.2"
+                            stroke-dasharray="4 4" class="flow-line" style="animation-delay:-1.5s" />
+                        <circle cx="30" cy="70" r="4" fill="#E43636" class="pulse-glow" />
+                        <circle cx="80" cy="40" r="3" fill="#E43636" class="pulse-glow" style="animation-delay:-1s" />
+                        <circle cx="140" cy="60" r="4" fill="#E43636" class="pulse-glow" style="animation-delay:-2s" />
+                        <circle cx="170" cy="100" r="3" fill="#E43636" class="pulse-glow"
+                            style="animation-delay:-0.5s" />
+                        <circle cx="60" cy="110" r="3" fill="#E43636" class="pulse-glow"
+                            style="animation-delay:-1.5s" />
+                    </svg>
+                </div>
+                <div class="page-hero-text">
+                    <h1>Task Space</h1>
+                    <p>Manage your workflow and track progress.</p>
+                </div>
+            </div>
+            <div class="card task-input-bar">
+                <input type="text" id="taskTitleInput" placeholder="Add a new task..." class="input-field" />
+                <input type="text" id="taskDescInput" placeholder="Description (optional)" class="input-field" />
+                <select id="taskPriorityInput" class="select-field">
+                    <option value="high">High</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="low">Low</option>
+                </select>
+                <button id="addTaskBtn" class="btn btn-accent">Add</button>
+            </div>
+            <div class="task-tabs">
+                <button class="tab-btn active" data-tab="active">Active</button>
+                <button class="tab-btn" data-tab="completed">Completed</button>
+            </div>
+            <div id="activeTaskList" class="task-list"></div>
+            <div id="completedTaskList" class="task-list" style="display:none;"></div>
+        </section>
+
+        <!-- ======== CALENDAR ======== -->
+        <section id="page-calendar" class="page">
+            <div class="page-hero">
+                <div class="page-hero-svg">
+                    <!-- Orbit Timeline: central circle with orbiting particles -->
+                    <svg viewBox="0 0 200 140" fill="none">
+                        <circle cx="100" cy="70" r="40" stroke="#E43636" stroke-width="0.5" opacity="0.2" />
+                        <circle cx="100" cy="70" r="55" stroke="#E43636" stroke-width="0.3" opacity="0.15"
+                            class="rotate-cw" style="animation-duration:20s" />
+                        <g class="orbit" style="animation-duration:6s">
+                            <circle cx="100" cy="15" r="2.5" fill="#E43636" opacity="0.7" />
+                        </g>
+                        <g class="orbit" style="animation-duration:9s">
+                            <circle cx="100" cy="25" r="2" fill="#E43636" opacity="0.5" />
+                        </g>
+                        <g class="orbit" style="animation-duration:12s">
+                            <circle cx="100" cy="10" r="1.5" fill="#E43636" opacity="0.3" />
+                        </g>
+                        <circle cx="100" cy="70" r="6" fill="#E43636" opacity="0.3" class="pulse-glow" />
+                        <circle cx="100" cy="70" r="2" fill="#E43636" opacity="0.8" />
+                        <!-- Time markers -->
+                        <circle cx="140" cy="70" r="1.5" fill="#E43636" opacity="0.4" class="blink" />
+                        <circle cx="60" cy="70" r="1.5" fill="#E43636" opacity="0.4" class="blink"
+                            style="animation-delay:-1s" />
+                        <circle cx="100" cy="30" r="1.5" fill="#E43636" opacity="0.4" class="blink"
+                            style="animation-delay:-0.5s" />
+                        <circle cx="100" cy="110" r="1.5" fill="#E43636" opacity="0.4" class="blink"
+                            style="animation-delay:-1.5s" />
+                    </svg>
+                </div>
+                <div class="page-hero-text">
+                    <h1>Calendar Hub</h1>
+                    <p>Track events and important dates.</p>
+                </div>
+            </div>
+            <div class="card calendar-controls">
+                <button id="calPrev" class="btn btn-ghost">← Prev</button>
+                <h2 id="calMonthYear" class="cal-month-year">March 2026</h2>
+                <button id="calNext" class="btn btn-ghost">Next →</button>
+            </div>
+            <div class="card calendar-grid" id="calendarGrid"></div>
+            <!-- Event Modal -->
+            <div id="eventModal" class="modal-overlay" style="display:none;">
+                <div class="modal">
+                    <h3 id="eventModalTitle">Events</h3>
+                    <div id="eventList" class="event-list"></div>
+                    <hr class="divider" />
+                    <h4>Add Event</h4>
+                    <input type="text" id="eventTitleInput" placeholder="Event title" class="input-field" />
+                    <input type="text" id="eventDescInput" placeholder="Description (optional)" class="input-field" />
+                    <select id="eventCategoryInput" class="select-field">
+                        <option value="event">Event</option>
+                        <option value="birthday">Birthday</option>
+                        <option value="deadline">Deadline</option>
+                        <option value="reminder">Reminder</option>
+                    </select>
+                    <div class="modal-actions">
+                        <button id="addEventBtn" class="btn btn-accent">Add</button>
+                        <button id="closeEventModal" class="btn btn-ghost">Close</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======== GOALS ======== -->
+        <section id="page-goals" class="page">
+            <div class="page-hero">
+                <div class="page-hero-svg">
+                    <!-- Progress Rings: concentric filling rings -->
+                    <svg viewBox="0 0 200 140" fill="none">
+                        <circle cx="100" cy="70" r="50" stroke="#262626" stroke-width="3" />
+                        <circle cx="100" cy="70" r="50" stroke="#E43636" stroke-width="3" stroke-linecap="round"
+                            stroke-dasharray="314" stroke-dashoffset="80" transform="rotate(-90 100 70)"
+                            class="pulse-glow" style="animation-duration:6s" />
+                        <circle cx="100" cy="70" r="38" stroke="#262626" stroke-width="2" />
+                        <circle cx="100" cy="70" r="38" stroke="#E43636" stroke-width="2" stroke-linecap="round"
+                            stroke-dasharray="239" stroke-dashoffset="60" opacity="0.6" transform="rotate(-90 100 70)"
+                            class="pulse-glow" style="animation-delay:-2s;animation-duration:6s" />
+                        <circle cx="100" cy="70" r="26" stroke="#262626" stroke-width="2" />
+                        <circle cx="100" cy="70" r="26" stroke="#E43636" stroke-width="2" stroke-linecap="round"
+                            stroke-dasharray="163" stroke-dashoffset="40" opacity="0.4" transform="rotate(-90 100 70)"
+                            class="pulse-glow" style="animation-delay:-4s;animation-duration:6s" />
+                    </svg>
+                </div>
+                <div class="page-hero-text">
+                    <h1>Goals</h1>
+                    <p>Track progress toward your objectives.</p>
+                </div>
+            </div>
+            <div class="card goal-input-bar">
+                <input type="text" id="goalTitleInput" placeholder="Add a new goal..." class="input-field" />
+                <input type="text" id="goalDescInput" placeholder="Description (optional)" class="input-field" />
+                <button id="addGoalBtn" class="btn btn-accent">Add</button>
+            </div>
+            <div class="task-tabs">
+                <button class="tab-btn active" data-tab="activeGoals">Active</button>
+                <button class="tab-btn" data-tab="completedGoals">Completed</button>
+            </div>
+            <div id="activeGoalList" class="goal-list"></div>
+            <div id="completedGoalList" class="goal-list" style="display:none;"></div>
+        </section>
+
+        <!-- ======== TIMER ======== -->
+        <section id="page-timer" class="page">
+            <div class="timer-container">
+                <h2 class="timer-title">Focus Mode</h2>
+                <div class="timer-circle-wrapper">
+                    <!-- Focus Pulse: glowing ring that pulses outward -->
+                    <svg class="timer-svg" viewBox="0 0 280 280" fill="none">
+                        <circle cx="140" cy="140" r="125" stroke="#161616" stroke-width="6" />
+                        <circle id="timerRing" cx="140" cy="140" r="125" stroke="#E43636" stroke-width="6"
+                            stroke-linecap="round" stroke-dasharray="785.4" stroke-dashoffset="0"
+                            transform="rotate(-90 140 140)" />
+                        <!-- Pulse rings -->
+                        <circle cx="140" cy="140" r="130" stroke="#E43636" stroke-width="0.3" class="pulse-glow" />
+                        <circle cx="140" cy="140" r="135" stroke="#E43636" stroke-width="0.2" class="pulse-glow"
+                            style="animation-delay:-2s" />
+                    </svg>
+                    <div class="timer-display">
+                        <span id="timerMinutes">25</span>:<span id="timerSeconds">00</span>
+                    </div>
+                </div>
+                <div class="timer-controls">
+                    <button id="timerStartBtn" class="btn btn-accent btn-lg">Start</button>
+                    <button id="timerPauseBtn" class="btn btn-ghost btn-lg" style="display:none;">Pause</button>
+                    <button id="timerResumeBtn" class="btn btn-accent btn-lg" style="display:none;">Resume</button>
+                    <button id="timerResetBtn" class="btn btn-ghost btn-lg">Reset</button>
+                </div>
+                <div class="timer-modes">
+                    <button class="mode-btn active" data-mode="pomodoro">Pomodoro (25:00)</button>
+                    <button class="mode-btn" data-mode="short">Short Break (5:00)</button>
+                    <button class="mode-btn" data-mode="custom">Custom</button>
+                </div>
+                <div id="customTimerInput" class="custom-timer-input" style="display:none;">
+                    <input type="number" id="customMinutes" placeholder="Minutes" class="input-field" min="1" max="120"
+                        value="25" />
+                    <button id="setCustomTimer" class="btn btn-accent">Set</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======== FINANCE ======== -->
+        <section id="page-finance" class="page">
+            <div class="page-hero">
+                <div class="page-hero-svg">
+                    <!-- Data Streams: vertical lines with moving dots -->
+                    <svg viewBox="0 0 200 140" fill="none">
+                        <line x1="40" y1="10" x2="40" y2="130" stroke="#262626" stroke-width="0.5" />
+                        <line x1="70" y1="10" x2="70" y2="130" stroke="#262626" stroke-width="0.5" />
+                        <line x1="100" y1="10" x2="100" y2="130" stroke="#262626" stroke-width="0.5" />
+                        <line x1="130" y1="10" x2="130" y2="130" stroke="#262626" stroke-width="0.5" />
+                        <line x1="160" y1="10" x2="160" y2="130" stroke="#262626" stroke-width="0.5" />
+                        <!-- Moving dots -->
+                        <circle cx="40" cy="30" r="2" fill="#E43636" opacity="0.7">
+                            <animate attributeName="cy" values="10;130;10" dur="4s" repeatCount="indefinite" />
+                        </circle>
+                        <circle cx="70" cy="80" r="2" fill="#E43636" opacity="0.5">
+                            <animate attributeName="cy" values="130;10;130" dur="5s" repeatCount="indefinite" />
+                        </circle>
+                        <circle cx="100" cy="50" r="2.5" fill="#E43636" opacity="0.6">
+                            <animate attributeName="cy" values="10;130;10" dur="3.5s" repeatCount="indefinite" />
+                        </circle>
+                        <circle cx="130" cy="100" r="2" fill="#E43636" opacity="0.4">
+                            <animate attributeName="cy" values="130;10;130" dur="6s" repeatCount="indefinite" />
+                        </circle>
+                        <circle cx="160" cy="60" r="1.5" fill="#E43636" opacity="0.5">
+                            <animate attributeName="cy" values="10;130;10" dur="4.5s" repeatCount="indefinite" />
+                        </circle>
+                        <!-- Glow bursts -->
+                        <circle cx="100" cy="70" r="6" fill="none" stroke="#E43636" stroke-width="0.5"
+                            class="pulse-glow" />
+                    </svg>
+                </div>
+                <div class="page-hero-text">
+                    <h1>Finance Tracker</h1>
+                    <p>Financial data and tracking.</p>
+                </div>
+            </div>
+            <div class="card finance-container">
+                <h2>FinTrack Integration</h2>
+                <p class="empty-text">Your existing FinTrack project will be embedded here.<br />Place your build in
+                    <code>/fintrack</code> and update the iframe source.</p>
+                <div id="fintrackEmbed" class="fintrack-embed">
+                    <iframe id="fintrackFrame" src="" style="display:none;" title="FinTrack"></iframe>
+                    <div id="fintrackPlaceholder" class="fintrack-placeholder">
+                        <p class="empty-text">No FinTrack source configured.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======== ROBOTICS ======== -->
+        <section id="page-robotics" class="page">
+            <div class="page-hero">
+                <div class="page-hero-svg">
+                    <!-- Wireframe Robotic Arm: line-art arm with blinking circuit nodes -->
+                    <svg viewBox="0 0 200 140" fill="none">
+                        <!-- Base -->
+                        <rect x="80" y="110" width="40" height="10" rx="2" stroke="#E43636" stroke-width="0.8"
+                            opacity="0.4" />
+                        <!-- Arm segments -->
+                        <line x1="100" y1="110" x2="100" y2="80" stroke="#E43636" stroke-width="1" opacity="0.5" />
+                        <line x1="100" y1="80" x2="130" y2="55" stroke="#E43636" stroke-width="1" opacity="0.5" />
+                        <line x1="130" y1="55" x2="150" y2="35" stroke="#E43636" stroke-width="0.8" opacity="0.4" />
+                        <!-- Joints -->
+                        <circle cx="100" cy="80" r="3" fill="none" stroke="#E43636" stroke-width="1" opacity="0.6" />
+                        <circle cx="130" cy="55" r="3" fill="none" stroke="#E43636" stroke-width="1" opacity="0.6" />
+                        <circle cx="150" cy="35" r="2" fill="none" stroke="#E43636" stroke-width="1" opacity="0.6" />
+                        <!-- Gripper -->
+                        <line x1="150" y1="35" x2="158" y2="28" stroke="#E43636" stroke-width="0.6" opacity="0.4" />
+                        <line x1="150" y1="35" x2="158" y2="42" stroke="#E43636" stroke-width="0.6" opacity="0.4" />
+                        <!-- Circuit nodes blinking -->
+                        <circle cx="100" cy="95" r="1.5" fill="#E43636" class="blink" />
+                        <circle cx="115" cy="67" r="1.5" fill="#E43636" class="blink" style="animation-delay:-0.5s" />
+                        <circle cx="140" cy="45" r="1.5" fill="#E43636" class="blink" style="animation-delay:-1s" />
+                        <!-- Calibration motion hint -->
+                        <g class="float-y">
+                            <circle cx="150" cy="35" r="6" fill="none" stroke="#E43636" stroke-width="0.3"
+                                opacity="0.3" />
+                        </g>
+                    </svg>
+                </div>
+                <div class="page-hero-text">
+                    <h1>Robotics</h1>
+                    <p>Workspace for hardware and robotics projects.</p>
+                </div>
+            </div>
+            <div class="card robo-input-bar">
+                <input type="text" id="roboTitleInput" placeholder="Project or note title..." class="input-field" />
+                <textarea id="roboDescInput" placeholder="Description / notes..."
+                    class="input-field textarea-field"></textarea>
+                <button id="addRoboBtn" class="btn btn-accent">Add Entry</button>
+            </div>
+            <div id="roboGrid" class="robo-grid"></div>
+            <div id="roboPlaceholder" class="robo-grid">
+                <div class="card robo-placeholder-card">
+                    <p>Projects</p><span class="empty-text">Ready for your designs</span>
+                </div>
+                <div class="card robo-placeholder-card">
+                    <p>Experiments</p><span class="empty-text">Log your experiments</span>
+                </div>
+                <div class="card robo-placeholder-card">
+                    <p>Hardware</p><span class="empty-text">Track components</span>
+                </div>
+                <div class="card robo-placeholder-card">
+                    <p>Logs</p><span class="empty-text">Store your records</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======== PERSONAL ======== -->
+        <section id="page-personal" class="page">
+            <div class="page-hero">
+                <div class="page-hero-svg">
+                    <!-- Thought Cloud Network: drifting nodes with faint connections -->
+                    <svg viewBox="0 0 200 140" fill="none">
+                        <line x1="50" y1="50" x2="100" y2="70" stroke="#E2DDB4" stroke-width="0.3" opacity="0.2" />
+                        <line x1="100" y1="70" x2="150" y2="45" stroke="#E2DDB4" stroke-width="0.3" opacity="0.2" />
+                        <line x1="100" y1="70" x2="80" y2="110" stroke="#E2DDB4" stroke-width="0.3" opacity="0.15" />
+                        <line x1="150" y1="45" x2="160" y2="95" stroke="#E2DDB4" stroke-width="0.3" opacity="0.15" />
+                        <line x1="50" y1="50" x2="40" y2="90" stroke="#E2DDB4" stroke-width="0.3" opacity="0.15" />
+                        <circle cx="50" cy="50" r="5" fill="#E2DDB4" opacity="0.15" class="drift" />
+                        <circle cx="50" cy="50" r="2" fill="#E2DDB4" opacity="0.5" class="drift" />
+                        <circle cx="100" cy="70" r="6" fill="#E2DDB4" opacity="0.12" class="drift"
+                            style="animation-delay:-2s" />
+                        <circle cx="100" cy="70" r="2.5" fill="#E2DDB4" opacity="0.5" class="drift"
+                            style="animation-delay:-2s" />
+                        <circle cx="150" cy="45" r="4" fill="#E2DDB4" opacity="0.12" class="drift"
+                            style="animation-delay:-1s" />
+                        <circle cx="150" cy="45" r="2" fill="#E2DDB4" opacity="0.5" class="drift"
+                            style="animation-delay:-1s" />
+                        <circle cx="80" cy="110" r="4" fill="#E2DDB4" opacity="0.1" class="drift"
+                            style="animation-delay:-3s" />
+                        <circle cx="80" cy="110" r="1.5" fill="#E2DDB4" opacity="0.4" class="drift"
+                            style="animation-delay:-3s" />
+                        <circle cx="160" cy="95" r="3" fill="#E2DDB4" opacity="0.1" class="drift"
+                            style="animation-delay:-4s" />
+                        <circle cx="160" cy="95" r="1.5" fill="#E2DDB4" opacity="0.4" class="drift"
+                            style="animation-delay:-4s" />
+                        <circle cx="40" cy="90" r="3" fill="#E2DDB4" opacity="0.1" class="drift"
+                            style="animation-delay:-5s" />
+                        <circle cx="40" cy="90" r="1.5" fill="#E2DDB4" opacity="0.3" class="drift"
+                            style="animation-delay:-5s" />
+                    </svg>
+                </div>
+                <div class="page-hero-text">
+                    <h1 class="personal-header">Personal Vault</h1>
+                    <p>Ideas, thoughts, and private notes.</p>
+                </div>
+            </div>
+            <div class="card personal-card-bg personal-input-bar">
+                <input type="text" id="noteTitleInput" placeholder="Note title..." class="input-field" />
+                <textarea id="noteContentInput" placeholder="Write your thoughts..."
+                    class="input-field textarea-field"></textarea>
+                <button id="addNoteBtn" class="btn btn-warm">Add Note</button>
+            </div>
+            <div id="noteList" class="note-list"></div>
+        </section>
+
+    </main>
+
+    <!-- ===== EDIT MODALS ===== -->
+    <div id="editTaskModal" class="modal-overlay" style="display:none;">
+        <div class="modal">
+            <h3>Edit Task</h3>
+            <input type="text" id="editTaskTitle" class="input-field" placeholder="Task title" />
+            <input type="text" id="editTaskDesc" class="input-field" placeholder="Description" />
+            <select id="editTaskPriority" class="select-field">
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+            </select>
+            <div class="modal-actions"><button id="saveEditTask" class="btn btn-accent">Save</button><button
+                    id="cancelEditTask" class="btn btn-ghost">Cancel</button></div>
+        </div>
+    </div>
+    <div id="editGoalModal" class="modal-overlay" style="display:none;">
+        <div class="modal">
+            <h3>Edit Goal</h3>
+            <input type="text" id="editGoalTitle" class="input-field" placeholder="Goal title" />
+            <input type="text" id="editGoalDesc" class="input-field" placeholder="Description" />
+            <div class="modal-actions"><button id="saveEditGoal" class="btn btn-accent">Save</button><button
+                    id="cancelEditGoal" class="btn btn-ghost">Cancel</button></div>
+        </div>
+    </div>
+    <div id="editNoteModal" class="modal-overlay" style="display:none;">
+        <div class="modal">
+            <h3>Edit Note</h3>
+            <input type="text" id="editNoteTitle" class="input-field" placeholder="Note title" />
+            <textarea id="editNoteContent" class="input-field textarea-field" placeholder="Content"></textarea>
+            <div class="modal-actions"><button id="saveEditNote" class="btn btn-accent">Save</button><button
+                    id="cancelEditNote" class="btn btn-ghost">Cancel</button></div>
+        </div>
+    </div>
+    <div id="editEventModal" class="modal-overlay" style="display:none;">
+        <div class="modal">
+            <h3>Edit Event</h3>
+            <input type="text" id="editEventTitle" class="input-field" placeholder="Event title" />
+            <input type="text" id="editEventDesc" class="input-field" placeholder="Description" />
+            <select id="editEventCategory" class="select-field">
+                <option value="event">Event</option>
+                <option value="birthday">Birthday</option>
+                <option value="deadline">Deadline</option>
+                <option value="reminder">Reminder</option>
+            </select>
+            <div class="modal-actions"><button id="saveEditEvent" class="btn btn-accent">Save</button><button
+                    id="cancelEditEvent" class="btn btn-ghost">Cancel</button></div>
+        </div>
+    </div>
+
+    <audio id="alertSound" preload="auto">
+        <source
+            src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgkKuwo2RAOW2QsseziFxGR3CQr8a0dUQ+ZJqvw7d5STRVjq/FuoREOVuKsMu9h0k5X4eqyMGESzVdh6fKw4VMOV6Ep8fDiEw6X4Wnx8OGTD1ehKjHw4ZMO1+EqMfDhkw7X4Sox8OGTD1ehKjHw4ZMO1+EqMfDhkw6X4Wox8SGTj5fhKrIw4VLPV+GqcjDhks9X4apyMOGSz1fhqnIw4ZLPWCGqsjChkk8YIaqyMKGSTxghqrIwoZJPGCGqsjChkk8YIaqyMKGSTxghqrIwoZJPF+FqcjDhkw8X4WpyMOGTDxfhanIw4ZMO1+FqcjDhkw8X4WoyMOGTDxfhanIw4ZMPF+FqMjDhkw8X4WoyMOGTDxfhajIw4ZMPF+FqMjDhkw7X4WoyMOHSztfhajPxodLO1+EqM/Gh0s7X4Soz8aHSztfhKjPxodLO1+EqM/Gh0s7X4Soz8aHSztfhKjPxodLO1+EqM/Gh0s7X="
+            type="audio/wav">
+    </audio>
+
+    <script src="js/storage.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/home.js"></script>
+    <script src="js/tasks.js"></script>
+    <script src="js/calendar.js"></script>
+    <script src="js/goals.js"></script>
+    <script src="js/timer.js"></script>
+    <script src="js/robotics.js"></script>
+    <script src="js/personal.js"></script>
+</body>
+
+</html>
