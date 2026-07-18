@@ -785,6 +785,30 @@
       </div>`;
   }
 
+  function saveGoal(goal, goalId = null) {
+    const milestones = (goal.milestones || []).filter(m => m.text);
+    const completedMs = milestones.filter(m => m.done).length;
+    const data = {
+      id: goalId || uid(),
+      title: goal.title,
+      description: goal.description || '',
+      milestones,
+      progress: milestones.length > 0 ? Math.round((completedMs / milestones.length) * 100) : 0,
+      completed: goal.completed || false,
+      createdAt: goal.createdAt || Date.now(),
+    };
+
+    let all = Store.getGoals();
+    if (goalId) {
+      all = all.map(g => g.id === goalId ? data : g);
+    } else {
+      all.unshift(data);
+    }
+    Store.saveGoals(all);
+    renderGoals();
+    renderHome();
+  }
+
   function openGoalModal(goalId = null) {
     const goals = Store.getGoals();
     const goal = goalId ? goals.find(g => g.id === goalId) : {};
@@ -817,30 +841,48 @@
         }
       });
 
-      const completedMs = milestones.filter(m => m.done).length;
-      const progress = milestones.length > 0 ? Math.round((completedMs / milestones.length) * 100) : 0;
-
-      const data = {
-        id: goalId || uid(),
+      saveGoal({
         title,
         description: $('#goalDesc').value.trim(),
         milestones,
-        progress,
         completed: $('#goalCompleted').checked,
         createdAt: goal.createdAt || Date.now(),
-      };
-
-      let all = Store.getGoals();
-      if (goalId) {
-        all = all.map(g => g.id === goalId ? data : g);
-      } else {
-        all.unshift(data);
-      }
-      Store.saveGoals(all);
+      }, goalId);
       Modal.close();
-      renderGoals();
-      renderHome();
     });
+  }
+
+  function parseGoalMarkdown(markdown, fileName) {
+    const lines = markdown.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n');
+    const titleMatch = lines.find(line => /^#(?!#)\s+\S/.test(line));
+    const title = titleMatch ? titleMatch.replace(/^#\s+/, '').trim() : fileName.replace(/\.md$/i, '').trim();
+    const checklistItems = lines
+      .map(line => line.match(/^\s*[-*+]\s+\[([ xX])\]\s+(.+?)\s*$/))
+      .filter(Boolean)
+      .map(match => ({ text: match[2].trim(), done: match[1].toLowerCase() === 'x' }));
+    const milestones = checklistItems.length > 0
+      ? checklistItems
+      : lines
+        .map(line => line.match(/^##(?!#)\s+(.+?)\s*$/))
+        .filter(Boolean)
+        .map(match => ({ text: match[1].trim(), done: false }));
+
+    if (!title || milestones.length === 0) return null;
+    return { title, milestones };
+  }
+
+  function importGoalMarkdown(file) {
+    const reader = new FileReader();
+    reader.addEventListener('load', () => {
+      const goal = parseGoalMarkdown(String(reader.result || ''), file.name);
+      if (!goal) {
+        alert('Unable to import this file. Add a # goal title and either Markdown checkboxes or ## milestones.');
+        return;
+      }
+      saveGoal(goal);
+    });
+    reader.addEventListener('error', () => alert('Unable to read the selected Markdown file.'));
+    reader.readAsText(file);
   }
 
   window._editGoal = (id) => openGoalModal(id);
@@ -866,6 +908,13 @@
 
   function initGoals() {
     $('#addGoalBtn').addEventListener('click', () => openGoalModal());
+    const markdownInput = $('#goalsMarkdownInput');
+    $('#importGoalsBtn').addEventListener('click', () => markdownInput.click());
+    markdownInput.addEventListener('change', () => {
+      const [file] = markdownInput.files;
+      if (file) importGoalMarkdown(file);
+      markdownInput.value = '';
+    });
     renderGoals();
   }
 
